@@ -1,13 +1,8 @@
-/* ──────────────────────────────────────────────────────────
-   LucmatekOS — Design System
-   Premium dark UI with amber-orange brand accent
-   ────────────────────────────────────────────────────────── */
-
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
 
-/* ── Tokens ──────────────────────────────────────────────── */
+
 :root {
-  /* Brand palette */
+
   --brand-50:  #fff7ed;
   --brand-100: #ffedd5;
   --brand-200: #fed7aa;
@@ -17,7 +12,7 @@
   --brand-600: #ea580c;
   --brand-700: #c2410c;
 
-  /* Neutrals (cool-tinted dark) */
+
   --gray-50:  #f8fafc;
   --gray-100: #f1f5f9;
   --gray-200: #e2e8f0;
@@ -30,7 +25,7 @@
   --gray-900: #0f172a;
   --gray-950: #020617;
 
-  /* Semantic */
+
   --bg-app:     var(--gray-950);
   --bg-surface: var(--gray-900);
   --bg-card:    var(--gray-800);
@@ -43,17 +38,17 @@
   --accent-hover: var(--brand-400);
   --brand:      var(--brand-500);
 
-  /* Status */
+
   --status-scheduled:   #3b82f6;
   --status-in_progress: #eab308;
   --status-completed:   #22c55e;
   --status-cancelled:   #ef4444;
 
-  /* Danger */
+
   --danger:       #ef4444;
   --danger-hover: #dc2626;
 
-  /* Spacing */
+
   --space-xs: 0.25rem;
   --space-sm: 0.5rem;
   --space-md: 1rem;
@@ -61,26 +56,26 @@
   --space-xl: 2rem;
   --space-2xl: 3rem;
 
-  /* Radius */
+
   --radius-sm: 0.375rem;
   --radius-md: 0.5rem;
   --radius-lg: 0.75rem;
   --radius-xl: 1rem;
 
-  /* Shadows */
+
   --shadow-sm: 0 1px 2px rgba(0,0,0,.4);
   --shadow-md: 0 4px 12px rgba(0,0,0,.5);
   --shadow-lg: 0 8px 24px rgba(0,0,0,.6);
 
-  /* Transitions */
+
   --ease: cubic-bezier(.4,0,.2,1);
   --dur: 200ms;
 
-  /* Sidebar */
+
   --sidebar-w: 240px;
 }
 
-/* ── Reset & Base ───────────────────────────────────────── */
+
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
 html { font-size: 16px; -webkit-font-smoothing: antialiased; }
@@ -99,7 +94,7 @@ a:hover { color: var(--accent-hover); }
 
 img { max-width: 100%; display: block; border-radius: var(--radius-sm); }
 
-/* ── Sidebar ─────────────────────────────────────────────── */
+
 .sidebar {
   position: fixed;
   top: 0; left: 0;
@@ -170,7 +165,7 @@ img { max-width: 100%; display: block; border-radius: var(--radius-sm); }
   color: #fff;
 }
 
-/* ── Main Shell ──────────────────────────────────────────── */
+
 .shell {
   margin-left: var(--sidebar-w);
   flex: 1;
@@ -187,7 +182,7 @@ img { max-width: 100%; display: block; border-radius: var(--radius-sm); }
   padding: var(--space-xl);
 }
 
-/* ── Page Header ─────────────────────────────────────────── */
+
 .page-head {
   display: flex;
   align-items: flex-start;
@@ -250,7 +245,7 @@ img { max-width: 100%; display: block; border-radius: var(--radius-sm); }
   color: #86efac;
 }
 
-/* ── Buttons ─────────────────────────────────────────────── */
+
 .primary, .secondary, .danger {
   display: inline-flex;
   align-items: center;
@@ -302,7 +297,7 @@ button.primary, button.secondary, button.danger {
   width: 100%;
 }
 
-/* ── Panels / Cards ──────────────────────────────────────── */
+
 .panel {
   background: var(--bg-surface);
   border: 1px solid var(--border);
@@ -390,7 +385,7 @@ button.primary, button.secondary, button.danger {
   margin-bottom: var(--space-md);
 }
 
-/* ── Split panel (form + list side by side) ──────────────── */
+
 .split-panel {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -405,7 +400,7 @@ button.primary, button.secondary, button.danger {
   .catalog-filters label:first-of-type { grid-column: 1 / -1; }
 }
 
-/* ── Service detail grid ─────────────────────────────────── */
+
 .service-grid-page {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
@@ -413,7 +408,7 @@ button.primary, button.secondary, button.danger {
   margin-bottom: var(--space-lg);
 }
 
-/* ── Forms ────────────────────────────────────────────────── */
+
 .stack {
   display: flex;
   flex-direction: column;
@@ -682,7 +677,7 @@ fieldset legend {
   font-size: 0.75rem;
 }
 
-/* ── KPIs ────────────────────────────────────────────────── */
+
 .kpis {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
@@ -722,7 +717,7 @@ fieldset legend {
   font-weight: 500;
 }
 
-/* ── Tables / Row lists ──────────────────────────────────── */
+
 .table {
   display: flex;
   flex-direction: column;
@@ -760,7 +755,7 @@ a.table-row:last-child, .table-row:last-child {
   color: var(--text-muted);
 }
 
-/* ── List items ──────────────────────────────────────────── */
+
 .list-item {
   display: flex;
   flex-direction: column;
@@ -801,7 +796,7 @@ a.list-item:hover { background: var(--gray-800); color: var(--text); }
   flex: 0 0 auto;
 }
 
-/* ── Status Badges ───────────────────────────────────────── */
+
 .badge {
   display: inline-flex;
   align-items: center;
@@ -831,7 +826,7 @@ a.list-item:hover { background: var(--gray-800); color: var(--text); }
   color: var(--status-cancelled);
 }
 
-/* ── Equipment / Branch blocks ───────────────────────────── */
+
 .branch-block {
   margin-bottom: var(--space-lg);
   padding-bottom: var(--space-lg);
@@ -884,7 +879,7 @@ a.list-item:hover { background: var(--gray-800); color: var(--text); }
   flex-shrink: 0;
 }
 
-/* ── Photo Grid ──────────────────────────────────────────── */
+
 .photo-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
@@ -914,7 +909,7 @@ a.list-item:hover { background: var(--gray-800); color: var(--text); }
   color: var(--text-muted);
 }
 
-/* ── Login Card ──────────────────────────────────────────── */
+
 .login-card {
   background: var(--bg-surface);
   border: 1px solid var(--border);
@@ -942,7 +937,7 @@ a.list-item:hover { background: var(--gray-800); color: var(--text); }
   max-width: 560px;
 }
 
-/* ── Report (print-friendly) ─────────────────────────────── */
+
 .report {
   background: var(--bg-surface);
   border: 1px solid var(--border);
@@ -983,7 +978,7 @@ a.list-item:hover { background: var(--gray-800); color: var(--text); }
   text-align: center;
 }
 
-/* ── Flash / Alert messages ──────────────────────────────── */
+
 .flash {
   padding: var(--space-md);
   border-radius: var(--radius-md);
@@ -1002,7 +997,7 @@ a.list-item:hover { background: var(--gray-800); color: var(--text); }
   color: #86efac;
 }
 
-/* ── Responsive ──────────────────────────────────────────── */
+
 @media (max-width: 768px) {
   :root { --sidebar-w: 0px; }
 
@@ -1124,8 +1119,8 @@ a.list-item:hover { background: var(--gray-800); color: var(--text); }
   }
 }
 
-/* ── Print styles ────────────────────────────────────────── */
-/* Catalog console, tuned to the original Tegnamax workflow */
+
+
 .catalog-console {
   overflow: hidden;
   margin-bottom: var(--space-lg);
@@ -1677,7 +1672,7 @@ a.list-item:hover { background: var(--gray-800); color: var(--text); }
   a { color: inherit; }
 }
 
-/* ── Animations ──────────────────────────────────────────── */
+
 @keyframes fadeIn {
   from { opacity: 0; transform: translateY(8px); }
   to   { opacity: 1; transform: translateY(0); }

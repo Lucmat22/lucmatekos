@@ -1,8 +1,4 @@
 #!/usr/bin/env bash
-# LucmatekOS - Puesta en marcha (Linux / macOS)
-# Instala dependencias, sincroniza la base de datos, completa el .env
-# y arranca el servidor en el puerto configurado (4000 por defecto).
-
 set -e
 cd "$(dirname "$0")"
 

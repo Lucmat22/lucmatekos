@@ -1,6 +1,6 @@
-/**
- * HTML layout and shared view helpers for LucmatekOS.
- */
+
+
+
 
 function escapeHtml(value) {
   return String(value ?? "")

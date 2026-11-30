@@ -1,9 +1,7 @@
 const nodemailer = require("nodemailer");
 const { prisma } = require("./prisma");
 
-/**
- * Escape HTML in email templates to prevent XSS.
- */
+
 function esc(value) {
   return String(value ?? "")
     .replace(/&/g, "&amp;")
@@ -99,10 +97,7 @@ function createTransporter(config) {
   });
 }
 
-/**
- * Send an email. If SMTP is not configured, logs the email
- * to the database and console instead.
- */
+
 async function sendMail({ to, subject, html, text }) {
   const body = text || html.replace(/<[^>]+>/g, " ");
   const logBody = safeLogBody(subject, body);
@@ -132,7 +127,6 @@ async function sendMail({ to, subject, html, text }) {
       data: { to, subject, body: logBody, status: "ERROR", error: error.message }
     });
     console.error("[EMAIL ERROR]", error.message);
-    // Email failure should not crash the main workflow.
     return { error: error.message };
   }
 }

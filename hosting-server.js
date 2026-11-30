@@ -12,7 +12,6 @@ function recordError(error) {
   try {
     fs.appendFileSync(logPath, message);
   } catch (_error) {
-    // Ignore logging failures; the HTTP diagnostics still expose the error.
   }
   console.error("[HOSTING STARTUP ERROR]", error);
 }
@@ -47,8 +46,6 @@ try {
   });
 
   app.get("/__lucmatek_boot_error", (req, res) => {
-    // Solo SETUP_TOKEN autoriza las rutas de diagnostico/administracion.
-    // SEED_ADMIN_PASSWORD es un dato de semilla y no debe cumplir ese rol.
     const expected = process.env.SETUP_TOKEN;
     if (!expected || req.query.token !== expected) return res.status(404).send("Ruta no encontrada.");
     res.type("text/plain").send(bootError ? (bootError.stack || bootError.message || String(bootError)) : "Sin errores de arranque registrados.");

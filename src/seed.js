@@ -6,7 +6,6 @@ const { prisma } = require("./lib/prisma");
 const { ensureRuntime } = require("./bootstrap");
 
 async function main() {
-  // Sincroniza el schema de la base de datos (modo suave para no detener el seed).
   const runtime = await ensureRuntime({ soft: true });
   if (!runtime.ok) {
     console.warn("[SEED] El bootstrap no pudo completarse. El seed continuara de todos modos; revisa el error anterior.");
@@ -14,16 +13,12 @@ async function main() {
 
   const adminEmail = process.env.SEED_ADMIN_EMAIL || "admin@lucmatek.com";
 
-  // Clave explicita desde .env, o una temporal generada y mostrada una sola vez.
   const adminPassword = process.env.SEED_ADMIN_PASSWORD || `Luc-${crypto.randomBytes(12).toString("hex")}`;
   const passwordHash = await bcrypt.hash(adminPassword, 12);
 
   const existing = await prisma.user.findFirst({ where: { role: "ADMIN" } });
 
   if (existing) {
-    // Mantener al admin existente pero asegurar su estado activo.
-    // Si no se definio SEED_ADMIN_PASSWORD, la clave NO se toca (evita
-    // bloqueos accidentales del administrador en produccion).
     if (process.env.SEED_ADMIN_PASSWORD) {
       await prisma.user.update({
         where: { id: existing.id },

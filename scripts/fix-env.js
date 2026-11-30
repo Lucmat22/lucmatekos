@@ -1,12 +1,3 @@
-/**
- * Completa y valida el archivo .env de LucmatekOS.
- *
- * Genera un SETUP_TOKEN seguro si no existe y reporta las variables
- * criticas que siguen faltando o vacias. Nunca sobrescribe valores
- * ya configurados ni expone sus contenidos.
- *
- * Uso: node scripts/fix-env.js
- */
 const fs = require("fs");
 const path = require("path");
 const crypto = require("crypto");
@@ -30,7 +21,6 @@ for (const line of lines) {
     const value = trimmed.slice(key.length + 1);
     present.add(key);
     if (key === "SETUP_TOKEN" && !value) {
-      // Generar token seguro solo si la clave existe pero esta vacia.
       result.push(`SETUP_TOKEN=${crypto.randomBytes(24).toString("hex")}`);
       console.log("[SETUP] SETUP_TOKEN generado y completado en .env");
       continue;
@@ -49,8 +39,6 @@ if (!present.has("SETUP_TOKEN")) {
 
 fs.writeFileSync(envPath, result.join("\n"));
 
-// Reportar variables criticas que siguen faltando o vacias,
-// analizando el contenido YA actualizado (con el SETUP_TOKEN generado).
 const updated = result.join("\n");
 const required = [
   { key: "DATABASE_URL", hint: "file:./dev.db" },

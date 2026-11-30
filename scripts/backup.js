@@ -17,8 +17,6 @@ fs.mkdirSync(backupDir, { recursive: true });
 const stamp = new Date().toISOString().replace(/[:.]/g, "-");
 const target = path.join(backupDir, `lucmatekos-${stamp}.db`);
 
-// Copia repetida con verificacion de integridad para minimizar el riesgo
-// de capturar un snapshot corrupto si la app esta escribiendo en ese momento.
 const SQLITE_HEADER = Buffer.from([0x53, 0x51, 0x4c, 0x69]);
 let verified = false;
 const attempts = 3;
@@ -31,13 +29,11 @@ async function runBackup() {
 
     if (walOpen && attempt < attempts) {
       fs.rmSync(target);
-      // Reintentar tras una pausa breve para capturar un momento mas estable.
       await new Promise((resolve) => setTimeout(resolve, 500));
       console.log(`[BACKUP] WAL activo; reintentando snapshot (${attempt}/${attempts})`);
       continue;
     }
 
-    // Verificacion del header SQLite y registro del checksum para auditoria.
     if (data.length >= 100 && SQLITE_HEADER.equals(data.subarray(0, 4))) {
       const checksum = crypto.createHash("sha256").update(data).digest("hex").slice(0, 16);
       fs.writeFileSync(target + ".sha256.txt", `${checksum}  ${path.basename(target)}\n`);
@@ -55,7 +51,6 @@ async function runBackup() {
     process.exit(1);
   }
 
-  // Retencion automatica: conservar solo los 10 backups mas recientes.
   const backups = fs.readdirSync(backupDir)
     .filter((file) => file.startsWith("lucmatekos-") && file.endsWith(".db"))
     .sort();

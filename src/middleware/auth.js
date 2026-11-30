@@ -1,9 +1,3 @@
-/**
- * Authentication middleware for LucmatekOS.
- * Redirects unauthenticated users to login and
- * restricts admin-only routes.
- */
-
 function requireAuth(req, res, next) {
   if (!req.session || !req.session.user) {
     return res.redirect("/login");
@@ -14,7 +8,6 @@ function requireAuth(req, res, next) {
       return res.status(403).send("Tu usuario solo tiene acceso a catalogos asignados.");
     }
   }
-  // Expose user to template context
   res.locals.user = req.session.user;
   next();
 }

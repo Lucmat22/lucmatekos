@@ -16,14 +16,14 @@ const authRoutes = require("./routes/auth");
 const appRoutes = require("./routes/app");
 const publicRoutes = require("./routes/public");
 
-/* ── Ensure upload directories exist ──────────────────────── */
+
 const uploadDir = path.join(__dirname, "..", "uploads", "service-photos");
 fs.mkdirSync(uploadDir, { recursive: true });
 
 const app = express();
 const port = Number(process.env.PORT || 4000);
 
-/* ── Security ─────────────────────────────────────────────── */
+
 app.set("trust proxy", 1);
 app.use(helmet({
   contentSecurityPolicy: {
@@ -62,7 +62,7 @@ app.use(express.json({ limit: "10mb" }));
 app.use(express.static(path.join(__dirname, "..", "public")));
 app.use("/uploads", express.static(path.join(__dirname, "..", "uploads")));
 
-/* ── Sessions ─────────────────────────────────────────────── */
+
 const sessionSecret = process.env.SESSION_SECRET;
 if (!sessionSecret || sessionSecret === "cambia-esto-por-un-secreto-largo") {
   console.warn("[WARN] SESSION_SECRET no configurado. Usando valor de desarrollo inseguro.");
@@ -89,7 +89,7 @@ app.use(session({
   }
 }));
 
-/* ── Rate limiting ────────────────────────────────────────── */
+
 function normalizeHostname(hostname = "") {
   return hostname.toLowerCase().replace(/^\[/, "").replace(/\]$/, "");
 }
@@ -136,12 +136,10 @@ const publicLimiter = rateLimit({
   legacyHeaders: false
 });
 
-/* ── Routes ───────────────────────────────────────────────── */
+
 function setupTokenMatches(req) {
   const expected = process.env.SETUP_TOKEN;
   if (!expected) {
-    // Sin SETUP_TOKEN el setup no debe autorizarse nunca, aunque exista
-    // SEED_ADMIN_PASSWORD (es un dato de semilla, no un token de runtime).
     console.warn("[SETUP] SETUP_TOKEN no esta definido. /__lucmatek_setup no autorizara solicitudes.");
     return false;
   }
@@ -151,7 +149,6 @@ function setupTokenMatches(req) {
 const startedAt = Date.now();
 
 app.get("/__lucmatek_health", async (req, res) => {
-  // Estado del runtime: activo, uptime y salud de la base de datos.
   try {
     const { prisma } = require("./lib/prisma");
     await prisma.$queryRaw`SELECT 1`;
@@ -189,7 +186,7 @@ app.use(authRoutes);
 app.use("/api/public", publicLimiter, publicRoutes);
 app.use("/", appRoutes);
 
-/* ── 404 ──────────────────────────────────────────────────── */
+
 app.use((req, res) => {
   res.status(404).send(`<!doctype html><html lang="es"><head><meta charset="utf-8"><title>404</title>
     <link rel="stylesheet" href="/app.css"></head><body>
@@ -199,7 +196,7 @@ app.use((req, res) => {
     </section></main></body></html>`);
 });
 
-/* ── Error handler ────────────────────────────────────────── */
+
 app.use((error, req, res, _next) => {
   if (error instanceof SyntaxError && "body" in error) {
     return res.status(400).json({ ok: false, message: "JSON invalido." });
@@ -215,7 +212,7 @@ app.use((error, req, res, _next) => {
     </section></main></body></html>`);
 });
 
-/* ── Start ────────────────────────────────────────────────── */
+
 async function start() {
   app.listen(port, () => {
     console.log(`LucmatekOS listo en http://localhost:${port}`);

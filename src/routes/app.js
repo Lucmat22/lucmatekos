@@ -140,7 +140,6 @@ async function removeServicePhotoFiles(photos) {
   await Promise.all((photos || []).map(async (photo) => {
     if (!photo?.path) return;
     const filePath = path.resolve(uploadRoot, photo.path);
-    // Previene path traversal: solo se permite eliminar archivos dentro de uploads/service-photos.
     if (!filePath.startsWith(allowedPrefix + path.sep) && filePath !== allowedPrefix) {
       console.warn("[PHOTO CLEANUP] Ruta ignorada por seguridad:", photo.path);
       return;
@@ -148,7 +147,6 @@ async function removeServicePhotoFiles(photos) {
     try {
       await fs.promises.unlink(filePath);
     } catch (_error) {
-      // The database record matters more than a missing local file during cleanup.
     }
   }));
 }
@@ -2969,7 +2967,7 @@ router.post("/service/:serviceNumber/feedback", feedbackLimiter, async (req, res
   res.redirect(`/service/${service.serviceNumber}/feedback`);
 });
 
-/* â”€â”€ Leads management (Admin) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+
 router.get("/app/leads", requireAdmin, async (req, res) => {
   const leads = await prisma.lead.findMany({ orderBy: { createdAt: "desc" } });
   page(req, res, "Leads", `<header class="page-head"><div><p class="eyebrow">Prospectos</p><h1>Leads del sitio web</h1></div></header>
