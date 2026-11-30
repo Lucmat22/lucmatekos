@@ -1,0 +1,586 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  ADMIN
+  LEAD_TECH
+  TECHNICIAN
+  CLIENT
+}
+
+enum ClientType {
+  COMPANY
+  PERSON
+}
+
+enum EquipmentType {
+  PC
+  LAPTOP
+  NETWORK
+  PERIPHERAL
+  OTHER
+}
+
+enum ComponentCategory {
+  CPU
+  GPU
+  RAM
+  STORAGE
+  MOTHERBOARD
+  PSU
+  MONITOR
+  KEYBOARD
+  MOUSE
+  CHARGER
+  BATTERY
+  CABLE
+  NETWORK_DEVICE
+  CASE
+  COOLING
+  OTHER
+}
+
+enum ServiceStatus {
+  SCHEDULED
+  IN_PROGRESS
+  COMPLETED
+  CANCELLED
+}
+
+enum TaskStatus {
+  PENDING
+  DONE
+}
+
+enum InventoryMovementType {
+  IN
+  OUT
+  ADJUSTMENT
+  TRANSFER
+}
+
+enum IntakeStatus {
+  RECEIVED
+  LINKED_TO_SERVICE
+  CLOSED
+  CANCELLED
+}
+
+enum CatalogRole {
+  VIEWER
+  EDITOR
+  OWNER
+}
+
+enum CatalogAction {
+  AGOTADO
+  ACTUALIZAR
+  NUEVO
+  PENDIENTE
+  REMATE
+  WEB
+}
+
+model User {
+  id              String              @id @default(cuid())
+  email           String              @unique
+  passwordHash    String
+  fullName        String
+  role            Role                @default(TECHNICIAN)
+  phone           String?
+  active          Boolean             @default(true)
+  createdAt       DateTime            @default(now())
+  updatedAt       DateTime            @updatedAt
+  createdServices ServiceOrder[]      @relation("ServiceCreator")
+  assignments     ServiceTechnician[]
+  uploadedPhotos  ServicePhoto[]
+  checkedEquipment ServiceEquipment[] @relation("EquipmentChecker")
+  createdTasks     ServiceTask[]      @relation("TaskCreator")
+  createdMaterials ServiceMaterial[]  @relation("MaterialCreator")
+  createdInventoryItems InventoryItem[] @relation("InventoryItemCreator")
+  inventoryMovements InventoryMovement[] @relation("InventoryMovementCreator")
+  technicalIntakes TechnicalIntake[] @relation("IntakeCreator")
+  catalogAccesses CatalogAccess[]
+  catalogChanges CatalogChange[] @relation("CatalogChangeCreator")
+  catalogImports CatalogImportBatch[] @relation("CatalogImportCreator")
+  passwordResets   PasswordReset[]
+}
+
+model AppCounter {
+  key       String   @id
+  value     Int      @default(0)
+  updatedAt DateTime @updatedAt
+}
+
+model AppSetting {
+  key       String   @id
+  value     String
+  updatedAt DateTime @updatedAt
+}
+
+model PasswordReset {
+  id        String    @id @default(cuid())
+  userId    String
+  tokenHash String    @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+  user      User      @relation(fields: [userId], references: [id])
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+model Client {
+  id        String     @id @default(cuid())
+  type      ClientType @default(COMPANY)
+  name      String
+  legalId   String?
+  email     String?
+  phone     String?
+  notes     String?
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+  branches  Branch[]
+  services  ServiceOrder[]
+  technicalIntakes TechnicalIntake[]
+  catalogs  Catalog[]
+
+  @@index([name])
+}
+
+model Branch {
+  id          String         @id @default(cuid())
+  clientId    String
+  name        String
+  address     String?
+  city        String         @default("Quito")
+  contactName String?
+  email       String?
+  phone       String?
+  notes       String?
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+  client      Client         @relation(fields: [clientId], references: [id])
+  equipment   Equipment[]
+  services    ServiceOrder[]
+  inventoryLocations InventoryLocation[]
+  technicalIntakes TechnicalIntake[]
+
+  @@index([clientId])
+}
+
+model Equipment {
+  id          String             @id @default(cuid())
+  branchId    String
+  type        EquipmentType
+  brand       String?
+  model       String?
+  serial      String?
+  assetTag    String?
+  location    String?
+  status      String             @default("ACTIVE")
+  notes       String?
+  createdAt   DateTime           @default(now())
+  updatedAt   DateTime           @updatedAt
+  branch      Branch             @relation(fields: [branchId], references: [id])
+  components  Component[]
+  serviceRefs ServiceEquipment[]
+  technicalIntakes TechnicalIntake[]
+
+  @@index([branchId])
+  @@index([serial])
+}
+
+model Component {
+  id          String            @id @default(cuid())
+  equipmentId String
+  category    ComponentCategory
+  name        String
+  serial      String?
+  capacity    String?
+  brand       String?
+  model       String?
+  notes       String?
+  active      Boolean           @default(true)
+  createdAt   DateTime          @default(now())
+  updatedAt   DateTime          @updatedAt
+  equipment   Equipment         @relation(fields: [equipmentId], references: [id])
+
+  @@index([equipmentId])
+  @@index([serial])
+}
+
+model ServiceOrder {
+  id              String              @id @default(cuid())
+  serviceNumber   String              @unique
+  publicReportToken String?           @unique
+  clientId        String
+  branchId        String
+  status          ServiceStatus       @default(SCHEDULED)
+  scheduledAt     DateTime?
+  startedAt       DateTime?
+  completedAt     DateTime?
+  scope           String?
+  summary         String?
+  diagnostics     String?
+  recommendations String?
+  internalNotes   String?
+  createdById     String
+  createdAt       DateTime            @default(now())
+  updatedAt       DateTime            @updatedAt
+  client          Client              @relation(fields: [clientId], references: [id])
+  branch          Branch              @relation(fields: [branchId], references: [id])
+  createdBy       User                @relation("ServiceCreator", fields: [createdById], references: [id])
+  technicians     ServiceTechnician[]
+  equipment       ServiceEquipment[]
+  tasks           ServiceTask[]
+  materials       ServiceMaterial[]
+  photos          ServicePhoto[]
+  feedback        Feedback?
+  technicalIntakes TechnicalIntake[]
+
+  @@index([clientId])
+  @@index([branchId])
+  @@index([status])
+}
+
+model ServiceTechnician {
+  serviceOrderId String
+  userId         String
+  serviceOrder   ServiceOrder @relation(fields: [serviceOrderId], references: [id])
+  user           User         @relation(fields: [userId], references: [id])
+
+  @@id([serviceOrderId, userId])
+}
+
+model ServiceEquipment {
+  id              String       @id @default(cuid())
+  serviceOrderId  String
+  equipmentId     String
+  serialVerified  Boolean      @default(false)
+  receivedState   String?
+  deliveredState  String?
+  notes           String?
+  checkedById      String?
+  checkedAt        DateTime?
+  serviceOrder    ServiceOrder @relation(fields: [serviceOrderId], references: [id])
+  equipment       Equipment    @relation(fields: [equipmentId], references: [id])
+  checkedBy       User?        @relation("EquipmentChecker", fields: [checkedById], references: [id])
+
+  @@unique([serviceOrderId, equipmentId])
+}
+
+model ServiceTask {
+  id             String       @id @default(cuid())
+  serviceOrderId String
+  category       String
+  title          String
+  description    String?
+  fromLocation   String?
+  toLocation     String?
+  durationMinutes Int?
+  status         TaskStatus   @default(PENDING)
+  createdById    String?
+  createdAt      DateTime     @default(now())
+  serviceOrder   ServiceOrder @relation(fields: [serviceOrderId], references: [id])
+  createdBy      User?        @relation("TaskCreator", fields: [createdById], references: [id])
+}
+
+model ServiceMaterial {
+  id             String       @id @default(cuid())
+  serviceOrderId String
+  inventoryItemId String?
+  name           String
+  quantity       Float        @default(1)
+  unit           String?
+  unitCost       Float?
+  notes          String?
+  createdById    String?
+  createdAt      DateTime     @default(now())
+  serviceOrder   ServiceOrder @relation(fields: [serviceOrderId], references: [id])
+  inventoryItem   InventoryItem? @relation(fields: [inventoryItemId], references: [id])
+  createdBy      User?        @relation("MaterialCreator", fields: [createdById], references: [id])
+
+  @@index([inventoryItemId])
+}
+
+model ServicePhoto {
+  id             String       @id @default(cuid())
+  serviceOrderId String
+  uploadedById   String?
+  filename       String
+  path           String
+  caption        String?
+  createdAt      DateTime     @default(now())
+  serviceOrder   ServiceOrder @relation(fields: [serviceOrderId], references: [id])
+  uploadedBy     User?        @relation(fields: [uploadedById], references: [id])
+}
+
+model Feedback {
+  id             String       @id @default(cuid())
+  serviceOrderId String       @unique
+  rating         Int
+  quality        Int
+  communication  Int
+  punctuality    Int
+  satisfied      Boolean
+  comment        String?
+  improvements   String?
+  publicConsent  Boolean      @default(false)
+  createdAt      DateTime     @default(now())
+  serviceOrder   ServiceOrder @relation(fields: [serviceOrderId], references: [id])
+}
+
+model Lead {
+  id        String   @id @default(cuid())
+  name      String
+  company   String?
+  service   String?
+  phone     String?
+  email     String?
+  message   String?
+  source    String   @default("website")
+  createdAt DateTime @default(now())
+}
+
+model EmailLog {
+  id        String   @id @default(cuid())
+  to        String
+  subject   String
+  body      String
+  status    String
+  error     String?
+  createdAt DateTime @default(now())
+}
+
+model InventoryLocation {
+  id        String   @id @default(cuid())
+  branchId  String?
+  name      String
+  type      String   @default("TALLER")
+  address   String?
+  notes     String?
+  active    Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  branch    Branch?  @relation(fields: [branchId], references: [id])
+  balances  InventoryBalance[]
+  movements InventoryMovement[]
+
+  @@index([branchId])
+  @@index([name])
+}
+
+model InventoryItem {
+  id          String   @id @default(cuid())
+  sku         String   @unique
+  name        String
+  category    String?
+  unit        String   @default("u")
+  stockMin    Float    @default(0)
+  stockMax    Float?
+  unitCost    Float?
+  supplier    String?
+  notes       String?
+  active      Boolean  @default(true)
+  createdById String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  createdBy   User?    @relation("InventoryItemCreator", fields: [createdById], references: [id])
+  balances    InventoryBalance[]
+  movements   InventoryMovement[]
+  serviceMaterials ServiceMaterial[]
+
+  @@index([name])
+  @@index([category])
+}
+
+model InventoryBalance {
+  id          String   @id @default(cuid())
+  itemId      String
+  locationId  String
+  quantity    Float    @default(0)
+  updatedAt   DateTime @updatedAt
+  item        InventoryItem @relation(fields: [itemId], references: [id], onDelete: Cascade)
+  location    InventoryLocation @relation(fields: [locationId], references: [id], onDelete: Cascade)
+
+  @@unique([itemId, locationId])
+  @@index([locationId])
+}
+
+model InventoryMovement {
+  id          String   @id @default(cuid())
+  itemId      String
+  locationId  String
+  type        InventoryMovementType
+  quantity    Float
+  stockBefore Float
+  stockAfter  Float
+  unitCost    Float?
+  reason      String?
+  notes       String?
+  referenceType String?
+  referenceId   String?
+  createdById String?
+  createdAt   DateTime @default(now())
+  item        InventoryItem @relation(fields: [itemId], references: [id])
+  location    InventoryLocation @relation(fields: [locationId], references: [id])
+  createdBy   User? @relation("InventoryMovementCreator", fields: [createdById], references: [id])
+
+  @@index([itemId])
+  @@index([locationId])
+  @@index([createdAt])
+}
+
+model TechnicalIntake {
+  id          String   @id @default(cuid())
+  intakeNumber String @unique
+  status      IntakeStatus @default(RECEIVED)
+  clientId    String
+  branchId    String
+  equipmentId String?
+  serviceOrderId String?
+  createdById String
+  customerLegalId String?
+  customerName String
+  customerPhone String?
+  customerEmail String?
+  equipmentType EquipmentType
+  brand       String?
+  model       String?
+  serial      String?
+  assetTag    String?
+  powerOn     Boolean @default(false)
+  openingApproved Boolean @default(false)
+  passwordHint String?
+  physicalState String?
+  accessoriesText String?
+  requestedWork String?
+  ramSummary String?
+  storageJson String?
+  cpu String?
+  gpu String?
+  screen String?
+  replacementJson String?
+  checklistJson String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  client      Client @relation(fields: [clientId], references: [id])
+  branch      Branch @relation(fields: [branchId], references: [id])
+  equipment   Equipment? @relation(fields: [equipmentId], references: [id])
+  serviceOrder ServiceOrder? @relation(fields: [serviceOrderId], references: [id])
+  createdBy   User @relation("IntakeCreator", fields: [createdById], references: [id])
+
+  @@index([clientId])
+  @@index([branchId])
+  @@index([equipmentId])
+  @@index([serviceOrderId])
+  @@index([createdAt])
+}
+
+model Catalog {
+  id          String   @id @default(cuid())
+  clientId    String
+  name        String
+  description String?
+  externalSiteUrl String?
+  active      Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  client      Client   @relation(fields: [clientId], references: [id])
+  products    CatalogProduct[]
+  changes     CatalogChange[]
+  access      CatalogAccess[]
+  importBatches CatalogImportBatch[]
+
+  @@index([clientId])
+  @@index([active])
+}
+
+model CatalogAccess {
+  catalogId String
+  userId    String
+  role      CatalogRole @default(VIEWER)
+  active    Boolean     @default(true)
+  createdAt DateTime    @default(now())
+  catalog   Catalog     @relation(fields: [catalogId], references: [id], onDelete: Cascade)
+  user      User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([catalogId, userId])
+  @@index([userId])
+}
+
+model CatalogProduct {
+  id            String   @id @default(cuid())
+  catalogId     String
+  code          String
+  description   String?
+  category      String?
+  mayorPrice    Float?
+  finalPrice    Float?
+  currency      String   @default("USD")
+  inWeb         Boolean  @default(false)
+  comments      String?
+  active        Boolean  @default(true)
+  lastAction    CatalogAction?
+  lastChangedAt DateTime?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  catalog       Catalog  @relation(fields: [catalogId], references: [id], onDelete: Cascade)
+  changes       CatalogChange[]
+
+  @@unique([catalogId, code])
+  @@index([catalogId])
+  @@index([code])
+  @@index([description])
+}
+
+model CatalogChange {
+  id          String   @id @default(cuid())
+  catalogId   String
+  productId   String?
+  code        String
+  action      CatalogAction
+  description String?
+  mayorPrice  Float?
+  finalPrice  Float?
+  inWeb       Boolean @default(false)
+  comments    String?
+  source      String  @default("manual")
+  createdById String?
+  createdAt   DateTime @default(now())
+  catalog     Catalog @relation(fields: [catalogId], references: [id], onDelete: Cascade)
+  product     CatalogProduct? @relation(fields: [productId], references: [id], onDelete: SetNull)
+  createdBy   User? @relation("CatalogChangeCreator", fields: [createdById], references: [id])
+
+  @@index([catalogId])
+  @@index([productId])
+  @@index([code])
+  @@index([action])
+  @@index([createdAt])
+}
+
+model CatalogImportBatch {
+  id              String   @id @default(cuid())
+  catalogId       String
+  kind            String
+  fileName        String?
+  totalRows       Int      @default(0)
+  productsUpserted Int     @default(0)
+  changesCreated  Int      @default(0)
+  errorsJson      String?
+  createdById     String?
+  createdAt       DateTime @default(now())
+  catalog         Catalog  @relation(fields: [catalogId], references: [id], onDelete: Cascade)
+  createdBy       User?    @relation("CatalogImportCreator", fields: [createdById], references: [id])
+
+  @@index([catalogId])
+  @@index([createdAt])
+}
